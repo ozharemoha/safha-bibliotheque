@@ -1,0 +1,91 @@
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model Categorie {
+  id          Int      @id @default(autoincrement())
+  nom         String   @unique
+  description String?
+  slug        String   @unique
+  livres      Livre[]
+}
+
+model Auteur {
+  id          Int      @id @default(autoincrement())
+  nom         String
+  bio         String?
+  photoUrl    String?
+  nationalite String?
+  livres      Livre[]
+}
+
+model Tag {
+  id      Int      @id @default(autoincrement())
+  nom     String   @unique
+  couleur String   @default("#3B82F6")
+  livres  Livre[]
+}
+
+model Livre {
+  id               Int       @id @default(autoincrement())
+  titre            String
+  resume           String
+  isbn             String    @unique
+  prix             Float
+  stockAchat       Int       @default(0)
+  stockEmprunt     Int       @default(0)
+  imageCouverture  String
+  anneePublication Int
+  categorieId      Int
+  categorie        Categorie @relation(fields: [categorieId], references: [id], onDelete: Cascade)
+  auteurId         Int
+  auteur           Auteur    @relation(fields: [auteurId], references: [id], onDelete: Cascade)
+  tags             Tag[]
+  emprunts         Emprunt[]
+  achats           Achat[]
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+}
+
+model Emprunt {
+  id                  Int       @id @default(autoincrement())
+  livreId             Int
+  livre               Livre     @relation(fields: [livreId], references: [id], onDelete: Cascade)
+  nomEmprunteur       String
+  emailEmprunteur     String
+  dateEmprunt         DateTime  @default(now())
+  dateRetourPrevue    DateTime
+  dateRetourEffective DateTime?
+  statut              String    @default("EN_COURS")
+  createdAt           DateTime  @default(now())
+}
+
+model Achat {
+  id          Int      @id @default(autoincrement())
+  livreId     Int
+  livre       Livre    @relation(fields: [livreId], references: [id], onDelete: Cascade)
+  nomClient   String
+  emailClient String
+  quantite    Int      @default(1)
+  prixUnitaire Float
+  prixTotal   Float
+  dateAchat   DateTime @default(now())
+}
+
+model User {
+  id           Int      @id @default(autoincrement())
+  nom          String
+  email        String   @unique
+  passwordHash String
+  role         String   @default("MEMBRE")
+  bio          String?
+  avatarUrl    String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+

@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>API Bibliothèque - Guide & Documentation Pédagogique React</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+</head>
+<body>
+
+  <!-- Barre de navigation supérieure -->
+  <header class="top-header">
+    <div class="container header-content">
+      <div class="logo-area">
+        <span class="logo-icon">📚</span>
+        <div>
+          <h1>API Bibliothèque</h1>
+          <p class="subtitle">Backend REST Pédagogique pour Étudiants React / Vite</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <a href="/api-docs" target="_blank" class="btn btn-secondary">
+          <span class="icon">📖</span> Swagger UI
+        </a>
+        <button id="btnResetSeed" class="btn btn-danger">
+          <span class="icon">🔄</span> Réinitialiser la BDD
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Bannière Hero & Statistiques -->
+  <section class="hero-section">
+    <div class="container">
+      <div class="hero-grid">
+        <div class="hero-text">
+          <div class="badge-status">
+            <span class="pulse-dot"></span>
+            <span id="serverStatusText">Serveur en ligne : http://localhost:5000</span>
+          </div>
+          <h2>Explorez, testez et connectez vos composants React en toute simplicité.</h2>
+          <p>
+            Cette API REST sans authentification gère le catalogue d'une bibliothèque complète : 
+            <strong>livres</strong>, <strong>catégories</strong>, <strong>tags</strong>, <strong>auteurs</strong>, 
+            avec gestion dynamique des stocks lors de l'<strong>achat</strong> et de l'<strong>emprunt</strong>.
+          </p>
+          <div class="hero-tags">
+            <span class="pill">CORS Actif (*)</span>
+            <span class="pill">Base SQLite + Prisma</span>
+            <span class="pill">Recherche & Filtres</span>
+            <span class="pill">Pagination</span>
+            <span class="pill">Gestion des Stocks</span>
+          </div>
+        </div>
+
+        <div class="stats-card">
+          <h3>📊 État de la Bibliothèque</h3>
+          <div class="stats-grid">
+            <div class="stat-item">
+              <span class="stat-number" id="statLivres">-</span>
+              <span class="stat-label">Livres</span>
+            </div>
+            <div class="stat-item">
+              <span class="stat-number" id="statCategories">-</span>
+              <span class="stat-label">Catégories</span>
+            </div>
+            <div class="stat-item">
+              <span class="stat-number" id="statAuteurs">-</span>
+              <span class="stat-label">Auteurs</span>
+            </div>
+            <div class="stat-item">
+              <span class="stat-number" id="statTags">-</span>
+              <span class="stat-label">Tags</span>
+            </div>
+            <div class="stat-item">
+              <span class="stat-number" id="statEmprunts">-</span>
+              <span class="stat-label">Emprunts en cours</span>
+            </div>
+            <div class="stat-item">
+              <span class="stat-number" id="statAchats">-</span>
+              <span class="stat-label">Achats réalisés</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section Guide Rapide React -->
+  <section class="react-guide-section">
+    <div class="container">
+      <div class="section-title">
+        <h2>⚡ Démarrage Rapide dans votre Application React (Vite)</h2>
+        <p>Copiez directement ces snippets dans vos composants React (par exemple dans <code>src/App.jsx</code>).</p>
+      </div>
+
+      <div class="code-tabs">
+        <div class="tab-buttons">
+          <button class="tab-btn active" data-tab="tab-fetch">Exemple avec Fetch (Standard)</button>
+          <button class="tab-btn" data-tab="tab-axios">Exemple avec Axios</button>
+          <button class="tab-btn" data-tab="tab-actions">Emprunter / Acheter en React</button>
+        </div>
+
+        <div class="tab-content active" id="tab-fetch">
+          <pre><code class="language-jsx">// Composant React : Chargement des livres avec recherche
+import { useState, useEffect } from 'react';
+
+function Catalogue() {
+  const [livres, setLivres] = useState([]);
+  const [search, setSearch] = useState('');
+  const [chargement, setChargement] = useState(true);
+
+  useEffect(() => {
+    setChargement(true);
+    // Recherche automatique via query param ?q=
+    const url = search 
+      ? `http://localhost:5000/api/livres?q=${encodeURIComponent(search)}`
+      : 'http://localhost:5000/api/livres';
+
+    fetch(url)
+      .then((res) => res.json())
+      .then((data) => {
+        setLivres(data);
+        setChargement(false);
+      })
+      .catch((err) => console.error(err));
+  }, [search]);
+
+  if (chargement) return &lt;p&gt;Chargement des livres...&lt;/p&gt;;
+
+  return (
+    &lt;div&gt;
+      &lt;input 
+        type="text" 
+        placeholder="Rechercher un titre ou mot-clé..."
+        value={search} 
+        onChange={(e) => setSearch(e.target.value)} 
+      /&gt;
+      &lt;div className="grid"&gt;
+        {livres.map((livre) => (
+          &lt;div key={livre.id} className="card"&gt;
+            &lt;img src={livre.imageCouverture} alt={livre.titre} style={{ width: 120 }} /&gt;
+            &lt;h3&gt;{livre.titre}&lt;/h3&gt;
+            &lt;p&gt;Auteur : {livre.auteur?.nom}&lt;/p&gt;
+            &lt;p&gt;Prix : {livre.prix} € | Stock Achat : {livre.stockAchat} | Emprunt : {livre.stockEmprunt}&lt;/p&gt;
+          &lt;/div&gt;
+        ))}
+      &lt;/div&gt;
+    &lt;/div&gt;
+  );
+}</code></pre>
+        </div>
+
+        <div class="tab-content" id="tab-axios">
+          <pre><code class="language-jsx">// Exemple avec Axios et filtrage par catégorie
+import { useState, useEffect } from 'react';
+import axios from 'axios';
+
+const API = axios.create({ baseURL: 'http://localhost:5000/api' });
+
+export function CategoriesFilter() {
+  const [categories, setCategories] = useState([]);
+  const [selectedCat, setSelectedCat] = useState('');
+  const [livres, setLivres] = useState([]);
+
+  useEffect(() => {
+    // Récupérer les catégories
+    API.get('/categories').then((res) => setCategories(res.data));
+  }, []);
+
+  useEffect(() => {
+    // Filtrer les livres par catégorie si sélectionnée
+    const params = selectedCat ? { categorieId: selectedCat } : {};
+    API.get('/livres', { params }).then((res) => setLivres(res.data));
+  }, [selectedCat]);
+
+  return (
+    &lt;div&gt;
+      &lt;select value={selectedCat} onChange={(e) => setSelectedCat(e.target.value)}&gt;
+        &lt;option value=""&gt;Toutes les catégories&lt;/option&gt;
+        {categories.map((c) => (
+          &lt;option key={c.id} value={c.id}&gt;{c.nom} ({c.nombreLivres})&lt;/option&gt;
+        ))}
+      &lt;/select&gt;
+    &lt;/div&gt;
+  );
+}</code></pre>
+        </div>
+
+        <div class="tab-content" id="tab-actions">
+          <pre><code class="language-jsx">// Fonctions d'emprunt et d'achat avec mise à jour du stock
+async function emprunterLivre(livreId, nom, email) {
+  const res = await fetch('http://localhost:5000/api/emprunts', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ livreId, nomEmprunteur: nom, emailEmprunteur: email }),
+  });
+  if (!res.ok) {
+    const err = await res.json();
+    throw new Error(err.error);
+  }
+  return await res.json(); // L'emprunt créé, stockEmprunt décrémenté !
+}
+
+async function acheterLivre(livreId, nom, email, quantite = 1) {
+  const res = await fetch('http://localhost:5000/api/achats', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ livreId, nomClient: nom, emailClient: email, quantite }),
+  });
+  if (!res.ok) {
+    const err = await res.json();
+    throw new Error(err.error);
+  }
+  return await res.json(); // L'achat validé avec prixTotal !
+}</code></pre>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Explorateur interactif des Endpoints -->
+  <main class="container main-content">
+    <div class="section-title">
+      <h2>🔌 Explorateur des Endpoints de l'API</h2>
+      <p>Cliquez sur un endpoint pour l'inspecter, voir les paramètres acceptés et tester les réponses directement.</p>
+    </div>
+
+    <!-- Filtres des catégories de routes -->
+    <div class="endpoint-filter-bar">
+      <button class="filter-btn active" data-filter="all">Tous (Tous les endpoints)</button>
+      <button class="filter-btn" data-filter="livres">Livres</button>
+      <button class="filter-btn" data-filter="categories">Catégories</button>
+      <button class="filter-btn" data-filter="tags">Tags</button>
+      <button class="filter-btn" data-filter="auteurs">Auteurs</button>
+      <button class="filter-btn" data-filter="emprunts">Emprunts & Retours</button>
+      <button class="filter-btn" data-filter="achats">Achats & Commandes</button>
+      <button class="filter-btn" data-filter="seed">Seed & Outils</button>
+    </div>
+
+    <div class="endpoints-list" id="endpointsList">
+      <!-- Les cartes d'endpoints seront injectées dynamiquement par app.js -->
+    </div>
+  </main>
+
+  <!-- Modal pour tester un endpoint -->
+  <div class="modal-overlay" id="testModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div class="modal-route-info">
+          <span class="method-badge" id="modalMethod">GET</span>
+          <code id="modalUrl">/api/livres</code>
+        </div>
+        <button class="btn-close" id="btnCloseModal">&times;</button>
+      </div>
+
+      <div class="modal-body">
+        <p id="modalDescription" class="modal-desc"></p>
+
+        <!-- Zone de saisie d'URL ou paramètres -->
+        <div class="input-group">
+          <label>URL d'appel :</label>
+          <input type="text" id="inputEndpointUrl" class="code-input">
+        </div>
+
+        <!-- Zone de corps de requête si POST/PUT/PATCH -->
+        <div class="input-group" id="bodyGroup" style="display: none;">
+          <label>Corps JSON de la requête (Request Body) :</label>
+          <textarea id="inputRequestBody" rows="6" class="code-input"></textarea>
+        </div>
+
+        <button id="btnExecuteRequest" class="btn btn-primary">
+          🚀 Envoyer la requête
+        </button>
+
+        <!-- Résultats de la requête -->
+        <div class="response-section" id="responseSection" style="display: none;">
+          <div class="response-header">
+            <span>Statut HTTP : <strong id="resStatus">-</strong></span>
+            <span>Temps : <strong id="resTime">-</strong></span>
+          </div>
+          <pre class="response-pre"><code id="resBody"></code></pre>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast notification -->
+  <div id="toast" class="toast">Message</div>
+
+  <footer class="footer">
+    <div class="container">
+      <p>API Bibliothèque Pédagogique React &bull; Développée pour vos TP & Projets de formation.</p>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
+

@@ -1,0 +1,19 @@
+{
+  "name": "tp-bibliotheque-fullstack",
+  "version": "1.0.0",
+  "private": true,
+  "description": "TP Système de Gestion de Bibliothèque - Backend (Node/Express/Prisma) & Frontend (React/Vite)",
+  "scripts": {
+    "install:all": "npm install && npm --prefix Back install && npm --prefix bibliotheque-frontend install",
+    "postinstall": "npm --prefix Back install && npm --prefix bibliotheque-frontend install",
+    "seed": "npm --prefix Back run seed",
+    "dev:back": "npm --prefix Back run dev",
+    "dev:front": "npm --prefix bibliotheque-frontend run dev",
+    "dev": "concurrently -n \"BACKEND,FRONTEND\" -c \"cyan.bold,green.bold\" \"npm:dev:back\" \"npm:dev:front\"",
+    "start": "npm run dev",
+    "build": "npm --prefix bibliotheque-frontend run build"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2"
+  }
+}
